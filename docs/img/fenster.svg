@@ -1,0 +1,107 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 470' width='1200' height='470'>
+<rect width='1200' height='470' fill='white'/>
+<rect x='30' y='26' width='540' height='400' rx='8' fill='white' stroke='#c9d3dc' stroke-width='2'/>
+<rect x='30' y='26' width='540' height='26' rx='8' fill='#eef2f6'/><rect x='30' y='42' width='540' height='10' fill='#eef2f6'/>
+<text x='42' y='44' font-size='12' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Fotos wiederherstellen</text>
+<rect x='30' y='52' width='540' height='58' fill='#0066b4'/>
+<text x='46' y='80' font-size='20' fill='white' font-weight='bold' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Fotos wiederherstellen</text>
+<text x='46' y='100' font-size='12' fill='white' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Schritt 1 von 4: Anmelden</text>
+<text x='46' y='138' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Drei Angaben vom Notfallblatt eintippen:</text>
+<text x='46' y='166' font-size='12' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Benutzername der Storage Box (beginnt mit u):</text>
+<rect x='46' y='173' width='300' height='26' rx='3' fill='white' stroke='#6b7785' stroke-width='1.5'/>
+<text x='54' y='191' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>u123456-sub1</text>
+<text x='46' y='226' font-size='12' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Passwort der Storage Box:</text>
+<rect x='46' y='233' width='300' height='26' rx='3' fill='white' stroke='#6b7785' stroke-width='1.5'/>
+<circle cx='59' cy='246' r='3.2' fill='#1d2a35'/>
+<circle cx='70' cy='246' r='3.2' fill='#1d2a35'/>
+<circle cx='81' cy='246' r='3.2' fill='#1d2a35'/>
+<circle cx='92' cy='246' r='3.2' fill='#1d2a35'/>
+<circle cx='103' cy='246' r='3.2' fill='#1d2a35'/>
+<circle cx='114' cy='246' r='3.2' fill='#1d2a35'/>
+<circle cx='125' cy='246' r='3.2' fill='#1d2a35'/>
+<circle cx='136' cy='246' r='3.2' fill='#1d2a35'/>
+<circle cx='147' cy='246' r='3.2' fill='#1d2a35'/>
+<circle cx='158' cy='246' r='3.2' fill='#1d2a35'/>
+<circle cx='169' cy='246' r='3.2' fill='#1d2a35'/>
+<circle cx='180' cy='246' r='3.2' fill='#1d2a35'/>
+<circle cx='191' cy='246' r='3.2' fill='#1d2a35'/>
+<circle cx='202' cy='246' r='3.2' fill='#1d2a35'/>
+<text x='46' y='286' font-size='12' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Passphrase der Sicherung (die Wörter):</text>
+<rect x='46' y='293' width='500' height='26' rx='3' fill='white' stroke='#6b7785' stroke-width='1.5'/>
+<circle cx='59' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='70' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='81' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='92' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='103' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='114' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='125' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='136' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='147' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='158' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='169' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='180' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='191' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='202' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='213' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='224' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='235' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='246' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='257' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='268' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='279' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='290' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='301' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='312' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='323' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='334' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='345' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='356' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='367' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='378' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='389' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='400' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='411' cy='306' r='3.2' fill='#1d2a35'/>
+<circle cx='422' cy='306' r='3.2' fill='#1d2a35'/>
+<rect x='46' y='342' width='13' height='13' rx='2' fill='white' stroke='#6b7785' stroke-width='1.5'/>
+<text x='66' y='354' font-size='12' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Eingaben anzeigen</text>
+<rect x='46' y='378' width='90' height='32' rx='3' fill='white' stroke='#c9d3dc' stroke-width='1.5'/>
+<text x='91.0' y='399' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='middle' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Hilfe</text>
+<rect x='308' y='378' width='150' height='32' rx='3' fill='#0066b4' stroke='#0066b4' stroke-width='1.5'/>
+<text x='383.0' y='399' font-size='13' fill='white' font-weight='normal' text-anchor='middle' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Verbindung testen</text>
+<rect x='470' y='378' width='84' height='32' rx='3' fill='white' stroke='#c9d3dc' stroke-width='1.5'/>
+<text x='512.0' y='399' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='middle' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Beenden</text>
+<rect x='630' y='26' width='540' height='400' rx='8' fill='white' stroke='#c9d3dc' stroke-width='2'/>
+<rect x='630' y='26' width='540' height='26' rx='8' fill='#eef2f6'/><rect x='630' y='42' width='540' height='10' fill='#eef2f6'/>
+<text x='642' y='44' font-size='12' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Fotos wiederherstellen</text>
+<rect x='630' y='52' width='540' height='58' fill='#0066b4'/>
+<text x='646' y='80' font-size='20' fill='white' font-weight='bold' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Fotos wiederherstellen</text>
+<text x='646' y='100' font-size='12' fill='white' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Schritt 2 von 4: Auswählen</text>
+<text x='646' y='138' font-size='12' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Sicherung vom:</text>
+<rect x='646' y='144' width='300' height='26' rx='3' fill='white' stroke='#6b7785' stroke-width='1.5'/>
+<text x='654' y='162' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>18.12.2026, 02:30</text>
+<rect x='646' y='184' width='508' height='170' rx='3' fill='white' stroke='#6b7785' stroke-width='1.5'/>
+<rect x='658' y='195' width='13' height='13' rx='2' fill='white' stroke='#6b7785' stroke-width='1.5'/>
+<path d='M661 202 l3 3 l5 -7' fill='none' stroke='white' stroke-width='2'/>
+<text x='680' y='206' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Alle Fotos</text>
+<rect x='684' y='217' width='13' height='13' rx='2' fill='white' stroke='#6b7785' stroke-width='1.5'/>
+<text x='706' y='228' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>2019</text>
+<rect x='684' y='239' width='13' height='13' rx='2' fill='white' stroke='#6b7785' stroke-width='1.5'/>
+<path d='M687 246 l3 3 l5 -7' fill='none' stroke='white' stroke-width='2'/>
+<text x='706' y='250' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>2023</text>
+<rect x='684' y='261' width='13' height='13' rx='2' fill='white' stroke='#6b7785' stroke-width='1.5'/>
+<path d='M687 268 l3 3 l5 -7' fill='none' stroke='white' stroke-width='2'/>
+<text x='706' y='272' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>2024</text>
+<rect x='710' y='283' width='13' height='13' rx='2' fill='#0066b4' stroke='#0066b4' stroke-width='1.5'/><path d='M713 290 l3 3 l5 -7' fill='none' stroke='white' stroke-width='2'/>
+<path d='M713 290 l3 3 l5 -7' fill='none' stroke='white' stroke-width='2'/>
+<text x='732' y='294' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Sommerurlaub</text>
+<rect x='710' y='305' width='13' height='13' rx='2' fill='#0066b4' stroke='#0066b4' stroke-width='1.5'/><path d='M713 312 l3 3 l5 -7' fill='none' stroke='white' stroke-width='2'/>
+<path d='M713 312 l3 3 l5 -7' fill='none' stroke='white' stroke-width='2'/>
+<text x='732' y='316' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Geburtstag</text>
+<rect x='684' y='327' width='13' height='13' rx='2' fill='white' stroke='#6b7785' stroke-width='1.5'/>
+<text x='706' y='338' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>2025</text>
+<text x='646' y='378' font-size='12' fill='#6b7785' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>2 Elemente ausgewählt</text>
+<rect x='974' y='378' width='86' height='32' rx='3' fill='white' stroke='#c9d3dc' stroke-width='1.5'/>
+<text x='1017.0' y='399' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='middle' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Zurück</text>
+<rect x='1070' y='378' width='84' height='32' rx='3' fill='#0066b4' stroke='#0066b4' stroke-width='1.5'/>
+<text x='1112.0' y='399' font-size='13' fill='white' font-weight='normal' text-anchor='middle' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Weiter</text>
+</svg>
