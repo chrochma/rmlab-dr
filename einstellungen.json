@@ -6,6 +6,10 @@
     {
       "name": "Fotos",
       "repoPfad": "restic/photo"
+    },
+    {
+      "name": "Backup (Anleitungen und weitere Dateien)",
+      "repoPfad": "restic/backup"
     }
   ]
 }

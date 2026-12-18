@@ -99,7 +99,7 @@ def heading(c, y, text):
     c.setFillColorRGB(0, 0, 0)
 
 
-def page1(c, url, name):
+def page1(c, url, name, hinweis=""):
     header(c, "Notfallblatt: Unsere Daten", "So bekommst du unsere Dateien zurück, auch ohne Computerkenntnisse")
     bw = W - 2 * M
     y = H - 40 * mm
@@ -137,6 +137,13 @@ def page1(c, url, name):
         c.setStrokeColorRGB(0.2, 0.2, 0.2)
         c.rect(M, y - 11 * mm, bw, 10 * mm, stroke=1, fill=0)
         para(c, M, y - 16 * mm, "Link von Hand eintragen. Dort „Releases“ anklicken, Datei „RMLab-Wiederherstellung.zip“ laden.", size=10, color=GREY)
+    y -= 38 * mm if url else 30 * mm
+    heading(c, y, "Es gibt noch mehr")
+    y -= 6 * mm
+    y = para(c, M, y,
+             "Im Programm gibt es oben die Auswahl „Was wiederherstellen?“. Dort liegt auch der Eintrag „Backup“: "
+             "Im Ordner „backup“ liegen weitere wichtige Dateien, darunter Anleitungen für weitere Wiederherstellungen." +
+             ((" " + hinweis) if hinweis else ""), size=10.5, width=bw)
     footer(c, 1)
 
 
@@ -160,7 +167,7 @@ def page2(c):
     steps = [
         ("Entpacken", "ZIP-Datei rechtsklicken, „Eigenschaften“, falls da ein Haken „Zulassen“ ist: setzen, „OK“. Dann rechtsklicken und „Alle extrahieren“."),
         ("Starten", "Im Ordner „Start.cmd“ doppelklicken. Warnt Windows: „Weitere Informationen“, dann „Trotzdem ausführen“. Das Programm ist sicher."),
-        ("Anmelden", "Die drei Angaben von Seite 1 eintippen (mit „Eingaben anzeigen“ siehst du, was du getippt hast), dann „Verbindung testen“."),
+        ("Anmelden", "Die drei Angaben von Seite 1 eintippen (mit „Eingaben anzeigen“ siehst du, was du getippt hast). Gibt es eine Auswahl „Was wiederherstellen?“, wähle die passende. Dann „Verbindung testen“."),
         ("Auswählen", "Haken bei „Alles“ oder nur bei einzelnen Ordnern oder Dateien. Mit dem Pfeil öffnest du Ordner. Dann „Weiter“."),
         ("Zielordner und Starten", "Einen leeren Ordner auf dem Laptop oder einer externen Festplatte wählen, „Starten“. Laptop am Strom lassen, Fenster offen lassen, bis „Fertig!“ erscheint."),
     ]
@@ -194,10 +201,11 @@ def main():
     ap.add_argument("--out", default="Notfallblatt.pdf")
     ap.add_argument("--url", default="")
     ap.add_argument("--name", default="")
+    ap.add_argument("--hinweis", default="", help="Zusatztext fuer Seite 1 (nur fuer den privaten Ausdruck, nicht ins oeffentliche Repo)")
     a = ap.parse_args()
     c = canvas.Canvas(a.out, pagesize=A4)
     c.setTitle("Notfallblatt: Unsere Daten")
-    page1(c, a.url, a.name)
+    page1(c, a.url, a.name, a.hinweis)
     c.showPage()
     page2(c)
     c.showPage()
