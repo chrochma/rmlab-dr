@@ -1,6 +1,6 @@
 # RMLab Wiederherstellung
 
-Ein kleines Windows-Programm, mit dem man **Dateien aus einer verschlüsselten Offsite-Sicherung zurückholt** (Fotos, Dokumente, was gesichert wurde). Ohne Kommandozeile, ohne Computerkenntnisse, von jedem Windows-Laptop und aus jedem WLAN.
+Ein kleines Windows-Programm, mit dem man **Dateien aus einer verschlüsselten Offsite-Sicherung zurückholt** (alles, was gesichert wurde). Ohne Kommandozeile, ohne Computerkenntnisse, von jedem Windows-Laptop und aus jedem WLAN.
 
 ![Ablauf in vier Schritten](docs/img/ablauf.png)
 
@@ -38,4 +38,4 @@ Dieses Repository enthält **keine Zugangsdaten**, keine Passwörter und keine A
 
 ## English (short)
 
-A small Windows wizard (PowerShell + Windows Forms, German UI) that restores files (photos, documents, whatever was backed up) from an encrypted off-site [restic](https://restic.net) repository on a Hetzner Storage Box, meant for a non-technical person in an emergency. Download the ZIP from *Releases*, unblock and extract it, double-click `Start.cmd`, enter the three values from the printed sheet (Storage Box user, password, repository passphrase), tick folders or files, choose a target folder. Several backups can be offered in a drop-down (list `sicherungen` in `einstellungen.json`). Read-only, nothing stored. restic (BSD-2-Clause) and [rclone](https://rclone.org) (MIT) are bundled unmodified in the release ZIP.
+A small Windows wizard (PowerShell + Windows Forms, German UI) that restores files (whatever was backed up) from an encrypted off-site [restic](https://restic.net) repository on a Hetzner Storage Box, meant for a non-technical person in an emergency. Download the ZIP from *Releases*, unblock and extract it, double-click `Start.cmd`, enter the three values from the printed sheet (Storage Box user, password, repository passphrase), tick folders or files, choose a target folder. Several backups can be offered in a drop-down (list `sicherungen` in `einstellungen.json`). Read-only, nothing stored. restic (BSD-2-Clause) and [rclone](https://rclone.org) (MIT) are bundled unmodified in the release ZIP.
