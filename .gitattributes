@@ -1,0 +1,4 @@
+*.ps1 -text
+*.cmd -text
+*.json text eol=lf
+*.md text eol=lf

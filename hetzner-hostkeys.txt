@@ -1,0 +1,5 @@
+# Oeffentliche SSH-Host-Keys der Hetzner Storage Boxes (kein Geheimnis).
+# Eine Zeile pro Schluessel, im Format "ssh-ed25519 AAAA..." (ohne Hostnamen).
+# Pruefen: Der Fingerabdruck muss mit den von Hetzner veroeffentlichten uebereinstimmen
+# (https://docs.hetzner.com/storage/storage-box/general, Abschnitt "SSH host keys").
+# Solange hier kein Schluessel steht, nutzt das Programm nur WebDAV/HTTPS (gesichert per TLS).

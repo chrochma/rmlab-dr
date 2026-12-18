@@ -1,0 +1,67 @@
+name: release
+
+# Baut das ZIP fuer die Wiederherstellung, wenn ein Tag "v*" gepusht wird (z. B. v1.0.0).
+# restic.exe und rclone.exe werden von den offiziellen GitHub-Releases geladen und gegen
+# fest eingetragene SHA256-Pruefsummen geprueft. Passt eine Summe nicht, bricht der Build ab.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  RESTIC_VERSION: "0.18.1"
+  RESTIC_SHA256: "0c1a713440578cb400d2e76208feb24f1b339426b075a21f73b6b2132692515d"
+  RCLONE_VERSION: "1.69.1"
+  RCLONE_SHA256: "0803f06d721e5399e48794538294099b195d51cc84b27bdb67e131096ad93ee4"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify restic and rclone
+        run: |
+          set -euo pipefail
+          mkdir -p work
+          curl -fsSL -o work/restic.zip "https://github.com/restic/restic/releases/download/v${RESTIC_VERSION}/restic_${RESTIC_VERSION}_windows_amd64.zip"
+          curl -fsSL -o work/rclone.zip "https://github.com/rclone/rclone/releases/download/v${RCLONE_VERSION}/rclone-v${RCLONE_VERSION}-windows-amd64.zip"
+          echo "${RESTIC_SHA256}  work/restic.zip" | sha256sum -c -
+          echo "${RCLONE_SHA256}  work/rclone.zip" | sha256sum -c -
+
+      - name: Assemble the package
+        run: |
+          set -euo pipefail
+          D="dist/RMLab-Wiederherstellung"
+          mkdir -p "$D/bin" work/restic work/rclone
+          unzip -q work/restic.zip -d work/restic
+          unzip -q work/rclone.zip -d work/rclone
+          cp work/restic/restic_${RESTIC_VERSION}_windows_amd64.exe "$D/bin/restic.exe"
+          cp work/rclone/rclone-v${RCLONE_VERSION}-windows-amd64/rclone.exe "$D/bin/rclone.exe"
+          cp work/rclone/rclone-v${RCLONE_VERSION}-windows-amd64/git-log.txt "$D/bin/rclone-git-log.txt" 2>/dev/null || true
+          cp Start.cmd RMLab-Wiederherstellung.ps1 einstellungen.json hetzner-hostkeys.txt "$D/"
+          cp docs/Notfallblatt.pdf "$D/" 2>/dev/null || true
+          cp README.md "$D/LIESMICH.md"
+          printf 'restic %s (BSD-2-Clause), rclone %s (MIT). Beide unveraendert von den offiziellen Releases.\n' "$RESTIC_VERSION" "$RCLONE_VERSION" > "$D/bin/VERSIONEN.txt"
+          (cd dist && zip -qr RMLab-Wiederherstellung.zip RMLab-Wiederherstellung)
+          (cd dist && sha256sum RMLab-Wiederherstellung.zip > RMLab-Wiederherstellung.zip.sha256)
+          ls -l dist
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/RMLab-Wiederherstellung.zip dist/RMLab-Wiederherstellung.zip.sha256 \
+            --title "RMLab Wiederherstellung ${GITHUB_REF_NAME}" \
+            --notes "ZIP herunterladen, entpacken, Start.cmd doppelklicken. Anleitung: Notfallblatt.pdf im ZIP."
+
+      - name: Keep the build as artifact (manual runs)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: RMLab-Wiederherstellung
+          path: dist/RMLab-Wiederherstellung.zip
