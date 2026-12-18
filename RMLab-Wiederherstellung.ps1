@@ -175,6 +175,13 @@ function New-KnownHostsFile([string]$HostName, [string[]]$Keys) {
     return $path
 }
 
+function Get-HostKeyAlgorithms {
+    # Nur Schluesselarten anfordern, die in hetzner-hostkeys.txt stehen. Sonst waehlt rclone z. B. ECDSA/RSA
+    # und die Pruefung meldet faelschlich 'knownhosts: key mismatch'.
+    $types = @(Get-HostKeys | ForEach-Object { ($_ -split '\s+')[0] } | Select-Object -Unique)
+    return ($types -join ' ')
+}
+
 function New-RcloneEnv([string]$Mode, [string]$User, [string]$ObscuredPass) {
     $hostName = $User + '.your-storagebox.de'
     $e = @{}
@@ -195,6 +202,8 @@ function New-RcloneEnv([string]$Mode, [string]$User, [string]$ObscuredPass) {
             $e['RCLONE_CONFIG_RMHZ_TYPE'] = 'sftp'
             $e['RCLONE_CONFIG_RMHZ_HOST'] = $hostName
             $e['RCLONE_CONFIG_RMHZ_PORT'] = '23'
+            $hka = Get-HostKeyAlgorithms
+            if ($hka -ne '') { $e['RCLONE_CONFIG_RMHZ_HOST_KEY_ALGORITHMS'] = $hka }
             $e['RCLONE_CONFIG_RMHZ_SHELL_TYPE'] = 'none'
             $e['RCLONE_CONFIG_RMHZ_DISABLE_HASHCHECK'] = 'true'
             $e['RCLONE_CONFIG_RMHZ_KNOWN_HOSTS_FILE'] = $script:KnownHostsFile
@@ -203,6 +212,8 @@ function New-RcloneEnv([string]$Mode, [string]$User, [string]$ObscuredPass) {
             $e['RCLONE_CONFIG_RMHZ_TYPE'] = 'sftp'
             $e['RCLONE_CONFIG_RMHZ_HOST'] = $hostName
             $e['RCLONE_CONFIG_RMHZ_PORT'] = '22'
+            $hka = Get-HostKeyAlgorithms
+            if ($hka -ne '') { $e['RCLONE_CONFIG_RMHZ_HOST_KEY_ALGORITHMS'] = $hka }
             $e['RCLONE_CONFIG_RMHZ_SHELL_TYPE'] = 'none'
             $e['RCLONE_CONFIG_RMHZ_DISABLE_HASHCHECK'] = 'true'
             $e['RCLONE_CONFIG_RMHZ_KNOWN_HOSTS_FILE'] = $script:KnownHostsFile
