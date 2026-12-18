@@ -90,7 +90,7 @@
 <text x='706' y='250' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Musik</text>
 <rect x='684' y='261' width='13' height='13' rx='2' fill='white' stroke='#6b7785' stroke-width='1.5'/>
 <path d='M687 268 l3 3 l5 -7' fill='none' stroke='white' stroke-width='2'/>
-<text x='706' y='272' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Fotos</text>
+<text x='706' y='272' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Privat</text>
 <rect x='710' y='283' width='13' height='13' rx='2' fill='#0066b4' stroke='#0066b4' stroke-width='1.5'/><path d='M713 290 l3 3 l5 -7' fill='none' stroke='white' stroke-width='2'/>
 <path d='M713 290 l3 3 l5 -7' fill='none' stroke='white' stroke-width='2'/>
 <text x='732' y='294' font-size='13' fill='#1d2a35' font-weight='normal' text-anchor='start' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Urlaub 2024</text>

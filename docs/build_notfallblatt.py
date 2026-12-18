@@ -107,7 +107,7 @@ def page1(c, url, name, hinweis=""):
     c.drawString(M, y, f"Liebe {name}," if name else "Liebe/r ______________________,")
     y -= 6.5 * mm
     y = para(c, M, y,
-             "unsere wichtigen Dateien (Fotos, Dokumente, …) sind verschlüsselt außerhalb des Hauses gesichert. Mit diesem Blatt und "
+             "unsere wichtigen Dateien sind verschlüsselt außerhalb des Hauses gesichert. Mit diesem Blatt und "
              "einem Windows-Laptop mit Internet holst du sie zurück. Es kann nichts kaputtgehen: Die Sicherung wird nur gelesen.", size=11)
     y -= 3 * mm
     y = image(c, "ablauf.png", M, y, bw) - 7 * mm
