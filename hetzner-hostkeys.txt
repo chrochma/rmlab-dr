@@ -3,3 +3,5 @@
 # Pruefen: Der Fingerabdruck muss mit den von Hetzner veroeffentlichten uebereinstimmen
 # (https://docs.hetzner.com/storage/storage-box/general, Abschnitt "SSH host keys").
 # Solange hier kein Schluessel steht, nutzt das Programm nur WebDAV/HTTPS (gesichert per TLS).
+# ED25519, Fingerabdruck SHA256:XqONwb1S0zuj5A1CDxpOSuD2hnAArV1A3wKY7Z3sdgM (stimmt mit Hetzner ueberein)
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIICf9svRenC/PLKIL9nk6K/pxQgoiFC41wTNvoIncOxs

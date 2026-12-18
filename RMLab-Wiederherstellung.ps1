@@ -261,6 +261,7 @@ function Connect-Backup {
     $reasons = New-Object System.Collections.Generic.List[string]
     $authFailed = $false
     $notFound = $false
+    $davOff = $false
     foreach ($mode in $modes) {
         & $Status ('Verbindung wird geprüft: ' + (Get-ModeName $mode) + ' ...')
         $e = New-RcloneEnv $mode $User $obscured
@@ -277,11 +278,13 @@ function Connect-Backup {
         Write-Log ('Verbindung ' + $mode + ' fehlgeschlagen (Code ' + $r.ExitCode + '): ' + $errText)
         if ($r.ExitCode -eq 0 -and -not ($names -contains 'config')) { $notFound = $true }
         if ($errText -match '401|403|authenticat|unauthori|permission denied|login') { $authFailed = $true }
+        if ($errText -match '405|Method Not Allowed') { $davOff = $true }
         if ($errText -match 'not found|404|directory not found') { $notFound = $true }
         $reasons.Add((Get-ModeName $mode) + ': ' + $errText)
     }
     if ($null -eq $script:Conn) {
         if ($authFailed) { return @{ Ok = $false; Message = 'Benutzername oder Passwort der Storage Box stimmen nicht. Bitte genau vom Notfallblatt abschreiben (Groß-/Kleinschreibung beachten).' } }
+        if ($davOff -and -not $notFound) { Write-Log 'WebDAV nicht aktiv (405)' }
         if ($notFound) { return @{ Ok = $false; Message = 'Die Sicherung wurde auf dem Server nicht gefunden. Im Feld "Erweitert" kann der Ordner angepasst werden. Bitte frage die Person auf dem Notfallblatt.' } }
         return @{ Ok = $false; Message = ('Es kam keine Verbindung zustande. Bitte prüfe das Internet. Tipp: Verbinde den Laptop mit dem Hotspot deines Handys, manche öffentlichen WLANs blockieren die Verbindung.' + "`r`n`r`n" + 'Technische Details stehen in: ' + $script:LogFile) }
     }
