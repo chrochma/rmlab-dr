@@ -7,7 +7,7 @@ The repo is public on purpose: it holds only the restore tool and the guide. **N
 | Item | Where it lives |
 |---|---|
 | Storage Box user + password of the **read-only** restore sub-account | handwritten on the printed Notfallblatt, sealed envelope |
-| Passphrase of the off-site `photo` repository | same sheet, handwritten |
+| Passphrase of each off-site repository | same sheet, handwritten (one field per repository, add a sheet when you add a repository) |
 | Release link (QR code on the sheet) | printed |
 | Helper contact (name, phone) | handwritten on the sheet |
 
@@ -17,7 +17,7 @@ Keep two sealed copies, **one outside the house** (trusted relative, bank safe-d
 
 1. Writer sub-account (used by the backup VM): SSH on, not read-only.
 2. Restore sub-account: **read-only**, **SSH on**, external access on, own password, **same base directory** as the writer account (Hetzner lets two sub-accounts share one). WebDAV is optional: the wizard tries it first and falls back to SFTP, so leaving it off is fine (it costs about two seconds).
-3. Check with the restore account: it lists `restic/photo`, any write fails.
+3. Check with the restore account: it lists the repositories (e.g. `restic/photo`), any write fails.
 4. The tool signs in with the sub-account password; no key files for the user.
 
 Connection modes, in the order the wizard tries them: WebDAV (443), SFTP 23, SFTP 22. Some public networks block 22/23, so the guide tells the user to use a phone hotspot.
@@ -30,6 +30,17 @@ export RCLONE_CONFIG_RMHZ_PASS="$(rclone obscure -- '<password>')"
 rclone lsf RMHZ:restic/photo --max-depth 1     # expect: config, data/, index/, keys/, locks/, snapshots/
 ```
 A `405 Method Not Allowed` means WebDAV is not active for that account. A plain `curl -I` can still return 200 (normal web page), so test with `-X PROPFIND -H "Depth: 0"`.
+
+## 2a. Several backups (drop-down)
+
+`einstellungen.json` lists what the wizard offers. One entry hides the drop-down, two or more show it:
+```json
+"sicherungen": [
+  {"name": "Fotos",     "repoPfad": "restic/photo"},
+  {"name": "Dokumente", "repoPfad": "restic/documents"}
+]
+```
+Rules for every new entry: its own restic repository, its **own passphrase** (a leaked or shared passphrase should not open everything), handwritten on the sheet. The restore sub-account sees all repositories under its base directory; the passphrases are what separates them. Names and paths are not secrets, but keep them neutral.
 
 ## 3. Passphrase
 

@@ -1,6 +1,6 @@
 ﻿<#
   RMLab Wiederherstellung
-  Holt Fotos aus dem verschlüsselten Offsite-Backup (Hetzner Storage Box) zurück.
+  Holt Dateien (z. B. Fotos, Dokumente) aus dem verschlüsselten Offsite-Backup (Hetzner Storage Box) zurück.
   Oberfläche: Windows Forms, läuft mit dem in Windows enthaltenen PowerShell 5.1.
   Gestartet wird sie über Start.cmd (Doppelklick). Es werden KEINE Zugangsdaten gespeichert.
 
@@ -25,8 +25,9 @@ $script:LogFile  = Join-Path $env:TEMP ('RMLab-Wiederherstellung-' + (Get-Date -
 $script:KnownHostsFile = $null
 
 # Standardwerte, können in einstellungen.json (neben diesem Skript) überschrieben werden. Keine Geheimnisse!
+$script:Backups = @()   # Auswahl "Was soll wiederhergestellt werden?" (aus einstellungen.json, Feld "sicherungen")
 $script:Settings = @{
-    repoPfad     = 'restic/photo'          # Ordner des Fotos-Repositorys in der Storage Box
+    repoPfad     = 'restic/photo'          # Ordner der Sicherung in der Storage Box (Standard)
     hostkeyDatei = 'hetzner-hostkeys.txt'  # öffentliche SSH-Host-Keys von Hetzner (für SFTP)
     kontakt      = ''                      # z. B. "Max Muster, Tel. 0151 1234567"
 }
@@ -40,8 +41,17 @@ if (Test-Path -LiteralPath $settingsPath) {
                 $script:Settings[$name] = [string]$prop.Value
             }
         }
+        $list = $json.PSObject.Properties['sicherungen']
+        if ($null -ne $list) {
+            foreach ($item in @($list.Value)) {
+                if (-not [string]::IsNullOrWhiteSpace([string]$item.name) -and -not [string]::IsNullOrWhiteSpace([string]$item.repoPfad)) {
+                    $script:Backups += [pscustomobject]@{ Name = [string]$item.name; Repo = ([string]$item.repoPfad).Trim().Trim('/') }
+                }
+            }
+        }
     } catch { }
 }
+if ($script:Backups.Count -gt 0) { $script:Settings.repoPfad = $script:Backups[0].Repo }
 
 $script:Busy            = $false
 $script:CancelRequested = $false
@@ -61,7 +71,7 @@ function Write-Log([string]$Text) {
     try { Add-Content -LiteralPath $script:LogFile -Value ((Get-Date -Format 'HH:mm:ss') + '  ' + $Text) -Encoding UTF8 } catch { }
 }
 
-function Show-Message([string]$Text, [string]$Title = 'Fotos wiederherstellen', [string]$Icon = 'Information') {
+function Show-Message([string]$Text, [string]$Title = 'Dateien wiederherstellen', [string]$Icon = 'Information') {
     [void][System.Windows.Forms.MessageBox]::Show($Text, $Title, 'OK', $Icon)
 }
 
@@ -374,7 +384,7 @@ $fontMono   = New-Object System.Drawing.Font('Consolas', 9)
 $colorAccent = [System.Drawing.Color]::FromArgb(0, 102, 180)
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Fotos wiederherstellen'
+$form.Text = 'Dateien wiederherstellen'
 $form.Size = New-Object System.Drawing.Size(900, 700)
 $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedDialog'
@@ -391,7 +401,7 @@ $header.BackColor = $colorAccent
 $form.Controls.Add($header)
 
 $lblTitle = New-Object System.Windows.Forms.Label
-$lblTitle.Text = 'Fotos wiederherstellen'
+$lblTitle.Text = 'Dateien wiederherstellen'
 $lblTitle.Font = $fontTitle
 $lblTitle.ForeColor = [System.Drawing.Color]::White
 $lblTitle.Location = New-Object System.Drawing.Point(24, 12)
@@ -425,7 +435,7 @@ function New-Label([string]$Text, [int]$X, [int]$Y, [int]$W, [int]$H, [bool]$Sma
 
 # ---- Seite 1: Anmeldung -----------------------------------------------------------------------
 $page1 = New-Page
-$page1.Controls.Add((New-Label ("Willkommen! Hier holst du die Fotos aus der Sicherung zurück.`r`n`r`nDazu brauchst du die drei Angaben vom Notfallblatt (Umschlag). Tippe sie bitte genau so ein, wie sie dort stehen.") 0 4 830 80))
+$page1.Controls.Add((New-Label ("Willkommen! Hier holst du Dateien aus der Sicherung zurück.`r`n`r`nDazu brauchst du die drei Angaben vom Notfallblatt (Umschlag). Tippe sie bitte genau so ein, wie sie dort stehen.") 0 4 830 80))
 
 $page1.Controls.Add((New-Label 'Benutzername der Storage Box (beginnt mit u):' 0 100 600 24))
 $txtUser = New-Object System.Windows.Forms.TextBox
@@ -451,6 +461,21 @@ $page1.Controls.Add($chkShow)
 $chkShow.Add_CheckedChanged({
     $script:TxtPass.UseSystemPasswordChar = -not $script:ChkShow.Checked
     $script:TxtPhrase.UseSystemPasswordChar = -not $script:ChkShow.Checked
+})
+
+$lblBackup = New-Label 'Was wiederherstellen?' 300 303 150 24
+$cmbBackup = New-Object System.Windows.Forms.ComboBox
+$cmbBackup.DropDownStyle = 'DropDownList'
+$cmbBackup.Location = New-Object System.Drawing.Point(450, 299); $cmbBackup.Size = New-Object System.Drawing.Size(330, 28)
+foreach ($bk in $script:Backups) { [void]$cmbBackup.Items.Add($bk.Name) }
+if ($cmbBackup.Items.Count -gt 0) { $cmbBackup.SelectedIndex = 0 }
+$lblBackup.Visible = ($script:Backups.Count -gt 1)
+$cmbBackup.Visible = ($script:Backups.Count -gt 1)
+$page1.Controls.Add($lblBackup)
+$page1.Controls.Add($cmbBackup)
+$cmbBackup.Add_SelectedIndexChanged({
+    $i = $script:CmbBackup.SelectedIndex
+    if ($i -ge 0 -and $i -lt $script:Backups.Count) { $script:TxtRepo.Text = $script:Backups[$i].Repo }
 })
 
 $chkAdv = New-Object System.Windows.Forms.CheckBox
@@ -483,7 +508,7 @@ $cmbSnap.DropDownStyle = 'DropDownList'
 $cmbSnap.Location = New-Object System.Drawing.Point(0, 30); $cmbSnap.Size = New-Object System.Drawing.Size(520, 28)
 $page2.Controls.Add($cmbSnap)
 
-$page2.Controls.Add((New-Label 'Setze einen Haken bei allen Ordnern oder Fotos, die zurückkommen sollen. Ordner lassen sich mit dem kleinen Pfeil öffnen.' 0 66 830 24 $true))
+$page2.Controls.Add((New-Label 'Setze einen Haken bei allen Ordnern oder Dateien, die zurückkommen sollen. Ordner lassen sich mit dem kleinen Pfeil öffnen.' 0 66 830 24 $true))
 
 $tree = New-Object System.Windows.Forms.TreeView
 $tree.Location = New-Object System.Drawing.Point(0, 94); $tree.Size = New-Object System.Drawing.Size(840, 330)
@@ -496,7 +521,7 @@ $page2.Controls.Add($lblSel)
 
 # ---- Seite 3: Ziel ------------------------------------------------------------------------------
 $page3 = New-Page
-$page3.Controls.Add((New-Label ("Wohin sollen die Fotos kopiert werden?`r`nWähle einen neuen, leeren Ordner auf einer Festplatte mit genug freiem Platz.") 0 4 830 60))
+$page3.Controls.Add((New-Label ("Wohin sollen die Dateien kopiert werden?`r`nWähle einen neuen, leeren Ordner auf einer Festplatte mit genug freiem Platz.") 0 4 830 60))
 $txtTarget = New-Object System.Windows.Forms.TextBox
 $txtTarget.Location = New-Object System.Drawing.Point(0, 80); $txtTarget.Size = New-Object System.Drawing.Size(640, 28)
 $page3.Controls.Add($txtTarget)
@@ -511,7 +536,7 @@ $page3.Controls.Add($lblSummary)
 
 # ---- Seite 4: Wiederherstellung -------------------------------------------------------------------
 $page4 = New-Page
-$lblRun = New-Label 'Die Fotos werden zurückgeholt ...' 0 4 830 28
+$lblRun = New-Label 'Die Dateien werden zurückgeholt ...' 0 4 830 28
 $page4.Controls.Add($lblRun)
 $bar = New-Object System.Windows.Forms.ProgressBar
 $bar.Location = New-Object System.Drawing.Point(0, 38); $bar.Size = New-Object System.Drawing.Size(840, 26)
@@ -556,7 +581,7 @@ $form.Controls.Add($btnCancel)
 
 # Controls für Ereignisbehandlung im Skript-Scope erreichbar machen
 $script:TxtUser = $txtUser; $script:TxtPass = $txtPass; $script:TxtPhrase = $txtPhrase
-$script:ChkShow = $chkShow; $script:ChkAdv = $chkAdv; $script:LblRepo = $lblRepo; $script:TxtRepo = $txtRepo
+$script:CmbBackup = $cmbBackup; $script:ChkShow = $chkShow; $script:ChkAdv = $chkAdv; $script:LblRepo = $lblRepo; $script:TxtRepo = $txtRepo
 $script:LblStatus1 = $lblStatus1; $script:CmbSnap = $cmbSnap; $script:Tree = $tree; $script:LblSel = $lblSel
 $script:TxtTarget = $txtTarget; $script:LblFree = $lblFree; $script:LblSummary = $lblSummary
 $script:LblRun = $lblRun; $script:Bar = $bar; $script:LblRunInfo = $lblRunInfo; $script:TxtLog = $txtLog
@@ -677,7 +702,7 @@ function Initialize-Tree {
     $script:Tree.Nodes.Clear()
     $script:SnapId = $script:Snaps[$script:CmbSnap.SelectedIndex].Id
     $script:SnapRoot = $script:Snaps[$script:CmbSnap.SelectedIndex].Root
-    $rootItem = [pscustomobject]@{ Name = 'Alle Fotos'; Path = $script:SnapRoot; Type = 'dir'; Size = 0 }
+    $rootItem = [pscustomobject]@{ Name = 'Alles'; Path = $script:SnapRoot; Type = 'dir'; Size = 0 }
     $rootNode = New-TreeNode $rootItem
     $rootNode.NodeFont = New-Object System.Drawing.Font('Segoe UI', 10, [System.Drawing.FontStyle]::Bold)
     [void]$script:Tree.Nodes.Add($rootNode)
@@ -709,7 +734,7 @@ function Update-FreeSpace {
 
 $btnBrowse.Add_Click({
     $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
-    $dlg.Description = 'Wähle den Ordner, in den die Fotos kopiert werden sollen (am besten einen neuen, leeren Ordner).'
+    $dlg.Description = 'Wähle den Ordner, in den die Dateien kopiert werden sollen (am besten einen neuen, leeren Ordner).'
     $dlg.ShowNewFolderButton = $true
     if ($dlg.ShowDialog() -eq 'OK') { $script:TxtTarget.Text = $dlg.SelectedPath; Update-FreeSpace }
 })
@@ -817,12 +842,12 @@ function Start-Restore {
     $script:BtnCancel.Text = 'Schließen'
     $script:BtnOpen.Visible = $true
     if ($script:CancelRequested) {
-        $script:LblRun.Text = 'Abgebrochen. Bereits kopierte Fotos bleiben im Zielordner.'
+        $script:LblRun.Text = 'Abgebrochen. Bereits kopierte Dateien bleiben im Zielordner.'
     } elseif ($problems -eq 0) {
         $script:Bar.Value = 1000
-        $script:LblRun.Text = 'Fertig! Alle ausgewählten Fotos sind im Zielordner.'
+        $script:LblRun.Text = 'Fertig! Alle ausgewählten Dateien sind im Zielordner.'
         $script:LblRunInfo.Text = $target
-        Show-Message ('Fertig! Die Fotos liegen jetzt hier:' + "`r`n`r`n" + $target) 'Fertig'
+        Show-Message ('Fertig! Die Dateien liegen jetzt hier:' + "`r`n`r`n" + $target) 'Fertig'
     } else {
         $script:LblRun.Text = 'Fertig, aber nicht alles war fehlerfrei. Bitte lies das Protokoll unten.'
         Show-Message ('Es gab bei ' + $problems + ' Teil(en) Probleme. Das Meiste ist wahrscheinlich trotzdem da.' + "`r`n`r`n" + 'Details: ' + $script:LogFile) 'Hinweis' 'Warning'
@@ -868,7 +893,7 @@ $btnNext.Add_Click({
             2 {
                 $items = @(Get-CheckedItems)
                 if ($items.Count -eq 0) {
-                    Show-Message 'Bitte setze mindestens einen Haken bei einem Ordner oder Foto (oder bei "Alle Fotos").' 'Nichts ausgewählt' 'Warning'
+                    Show-Message 'Bitte setze mindestens einen Haken bei einem Ordner oder einer Datei (oder bei "Alles").' 'Nichts ausgewählt' 'Warning'
                     return
                 }
                 $lines = @('Du holst zurück:', '')
@@ -887,7 +912,7 @@ $btnNext.Add_Click({
                 if (Test-Path -LiteralPath $t) {
                     $count = @(Get-ChildItem -LiteralPath $t -Force -ErrorAction SilentlyContinue | Select-Object -First 1).Count
                     if ($count -gt 0) {
-                        $ans = [System.Windows.Forms.MessageBox]::Show('Der Ordner ist nicht leer. Die Fotos werden dort hineinkopiert, bereits vorhandene Dateien mit gleichem Namen werden ersetzt. Fortfahren?', 'Ordner ist nicht leer', 'YesNo', 'Warning')
+                        $ans = [System.Windows.Forms.MessageBox]::Show('Der Ordner ist nicht leer. Die Dateien werden dort hineinkopiert, bereits vorhandene Dateien mit gleichem Namen werden ersetzt. Fortfahren?', 'Ordner ist nicht leer', 'YesNo', 'Warning')
                         if ($ans -ne 'Yes') { return }
                     }
                 }
@@ -917,7 +942,7 @@ $btnCancel.Add_Click({
 })
 
 $btnHelp.Add_Click({
-    $text = "So geht es:`r`n1. Benutzername, Passwort und Passphrase vom Notfallblatt eintippen.`r`n2. Ordner oder Fotos mit Haken auswählen.`r`n3. Zielordner wählen und starten.`r`n`r`nEs kann nichts kaputtgehen: die Sicherung wird nur gelesen.`r`n`r`nKommt keine Verbindung zustande, hilft oft der Hotspot deines Handys.`r`n"
+    $text = "So geht es:`r`n1. Benutzername, Passwort und Passphrase vom Notfallblatt eintippen.`r`n2. Ordner oder Dateien mit Haken auswählen.`r`n3. Zielordner wählen und starten.`r`n`r`nEs kann nichts kaputtgehen: die Sicherung wird nur gelesen.`r`n`r`nKommt keine Verbindung zustande, hilft oft der Hotspot deines Handys.`r`n"
     if ($script:Settings.kontakt -ne '') { $text += "`r`nHilfe bekommst du hier: " + $script:Settings.kontakt + "`r`n" }
     $text += "`r`nProtokoll (ohne Passwörter): " + $script:LogFile
     Show-Message $text 'Hilfe'

@@ -100,15 +100,15 @@ def heading(c, y, text):
 
 
 def page1(c, url, name):
-    header(c, "Notfallblatt: Unsere Fotos", "So bekommst du die Fotos zurück, auch ohne Computerkenntnisse")
+    header(c, "Notfallblatt: Unsere Daten", "So bekommst du unsere Dateien zurück, auch ohne Computerkenntnisse")
     bw = W - 2 * M
     y = H - 40 * mm
     c.setFont("Helvetica-Bold", 12)
     c.drawString(M, y, f"Liebe {name}," if name else "Liebe/r ______________________,")
     y -= 6.5 * mm
     y = para(c, M, y,
-             "unsere Fotos sind verschlüsselt außerhalb des Hauses gesichert. Mit diesem Blatt und einem Windows-Laptop "
-             "mit Internet holst du sie zurück. Es kann nichts kaputtgehen: Die Sicherung wird nur gelesen.", size=11)
+             "unsere wichtigen Dateien (Fotos, Dokumente, …) sind verschlüsselt außerhalb des Hauses gesichert. Mit diesem Blatt und "
+             "einem Windows-Laptop mit Internet holst du sie zurück. Es kann nichts kaputtgehen: Die Sicherung wird nur gelesen.", size=11)
     y -= 3 * mm
     y = image(c, "ablauf.png", M, y, bw) - 7 * mm
 
@@ -161,7 +161,7 @@ def page2(c):
         ("Entpacken", "ZIP-Datei rechtsklicken, „Eigenschaften“, falls da ein Haken „Zulassen“ ist: setzen, „OK“. Dann rechtsklicken und „Alle extrahieren“."),
         ("Starten", "Im Ordner „Start.cmd“ doppelklicken. Warnt Windows: „Weitere Informationen“, dann „Trotzdem ausführen“. Das Programm ist sicher."),
         ("Anmelden", "Die drei Angaben von Seite 1 eintippen (mit „Eingaben anzeigen“ siehst du, was du getippt hast), dann „Verbindung testen“."),
-        ("Auswählen", "Haken bei „Alle Fotos“ oder nur bei einzelnen Ordnern. Mit dem Pfeil öffnest du Ordner. Dann „Weiter“."),
+        ("Auswählen", "Haken bei „Alles“ oder nur bei einzelnen Ordnern oder Dateien. Mit dem Pfeil öffnest du Ordner. Dann „Weiter“."),
         ("Zielordner und Starten", "Einen leeren Ordner auf dem Laptop oder einer externen Festplatte wählen, „Starten“. Laptop am Strom lassen, Fenster offen lassen, bis „Fertig!“ erscheint."),
     ]
     for i, (t, x) in enumerate(steps, 1):
@@ -196,7 +196,7 @@ def main():
     ap.add_argument("--name", default="")
     a = ap.parse_args()
     c = canvas.Canvas(a.out, pagesize=A4)
-    c.setTitle("Notfallblatt: Unsere Fotos")
+    c.setTitle("Notfallblatt: Unsere Daten")
     page1(c, a.url, a.name)
     c.showPage()
     page2(c)

@@ -41,6 +41,6 @@
 <path d='M1063 152 l8 -12 l6 7 l5 -6 l4 11' fill='none' stroke='#0066b4' stroke-width='2'/>
 <rect x='1092' y='122' width='28' height='34' rx='3' fill='#9ec9e8' stroke='#0066b4' stroke-width='2'/>
 <path d='M1095 152 l8 -12 l6 7 l5 -6 l4 11' fill='none' stroke='#0066b4' stroke-width='2'/>
-<text x='1068' y='214' font-size='19' fill='#1d2a35' font-weight='bold' text-anchor='middle' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Fotos zurückholen</text>
+<text x='1068' y='214' font-size='19' fill='#1d2a35' font-weight='bold' text-anchor='middle' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>Dateien zurückholen</text>
 <text x='1068' y='240' font-size='13.5' fill='#6b7785' font-weight='normal' text-anchor='middle' font-family='DejaVu Sans, Segoe UI, Arial, sans-serif'>auswählen und starten</text>
 </svg>

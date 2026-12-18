@@ -1,5 +1,11 @@
 {
   "repoPfad": "restic/photo",
   "hostkeyDatei": "hetzner-hostkeys.txt",
-  "kontakt": ""
+  "kontakt": "",
+  "sicherungen": [
+    {
+      "name": "Fotos",
+      "repoPfad": "restic/photo"
+    }
+  ]
 }
