@@ -1,7 +1,6 @@
 # RMLab Wiederherstellung
 
-Ein kleines Windows-Programm, mit dem man **Dateien aus einer verschlüsselten Offsite-Sicherung zurückholt** (alles, was gesichert wurde). Ohne Kommandozeile, ohne Computerkenntnisse, von jedem Windows-Laptop und aus jedem WLAN.
-
+Ein kleines Windows-Programm, mit dem man **Dateien aus einer verschlüsselten Offsite-Sicherung zurückholt** (alles, was gesichert wurde).
 ![Ablauf in vier Schritten](docs/img/ablauf.png)
 
 ## So geht es
@@ -13,15 +12,13 @@ Ein kleines Windows-Programm, mit dem man **Dateien aus einer verschlüsselten O
 
 ![Die Fenster des Programms](docs/img/fenster.png)
 
-Klappt die Verbindung nicht, hilft meist der **Hotspot des Handys**: Manche öffentlichen WLANs sperren den benötigten Port.
+Klappt die Verbindung nicht, hilft meist der **Hotspot des Handys**: Manche WLANs haben sperren.
 
 ## Was es tut und was nicht
 
 - Es **liest** die Sicherung nur. Auf dem Server wird nichts verändert oder gelöscht.
-- Es **speichert keine Zugangsdaten**. Alles bleibt im Arbeitsspeicher.
 - Die Daten sind mit [restic](https://restic.net) verschlüsselt. Ohne die Passphrase kann sie niemand lesen, auch nicht der Speicheranbieter.
-- Verbunden wird mit [rclone](https://rclone.org), per WebDAV (HTTPS) oder SFTP. SFTP prüft den festen Schlüssel des Servers, damit niemand im fremden WLAN das Passwort abfangen kann.
-- Ein Protokoll **ohne Passwörter** liegt im Windows-Ordner für temporäre Dateien (Pfad steht unter *Hilfe*).
+- Verbunden wird mit [rclone](https://rclone.org), per WebDAV (HTTPS) oder SFTP. SFTP prüft den festen Schlüssel des Servers, damit niemand das Passwort abfangen kann.
 
 ## Inhalt
 
