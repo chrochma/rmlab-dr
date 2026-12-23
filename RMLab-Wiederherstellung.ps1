@@ -664,7 +664,8 @@ function Get-CheckedItems {
         }
     }
     & $walk $script:Tree.Nodes
-    return @($result)
+    # nicht @($result): Windows PowerShell 5.1 wirft dabei "Argument types do not match"
+    return $result.ToArray()
 }
 
 function Update-SelectionLabel {
