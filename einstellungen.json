@@ -10,6 +10,11 @@
     {
       "name": "Backup (Anleitungen und weitere Dateien)",
       "repoPfad": "restic/backup"
+    },
+    {
+      "name": "Vaultwarden (nur Notfall-Paket)",
+      "repoPfad": "restic/vaultwarden",
+      "tag": "kit"
     }
   ]
 }

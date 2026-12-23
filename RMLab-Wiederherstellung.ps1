@@ -45,7 +45,10 @@ if (Test-Path -LiteralPath $settingsPath) {
         if ($null -ne $list) {
             foreach ($item in @($list.Value)) {
                 if (-not [string]::IsNullOrWhiteSpace([string]$item.name) -and -not [string]::IsNullOrWhiteSpace([string]$item.repoPfad)) {
-                    $script:Backups += [pscustomobject]@{ Name = [string]$item.name; Repo = ([string]$item.repoPfad).Trim().Trim('/') }
+                    # "tag" (optional): nur Stände mit diesem restic-Tag anzeigen
+                    $tag = ''
+                    if ($null -ne $item.PSObject.Properties['tag']) { $tag = ([string]$item.tag).Trim() }
+                    $script:Backups += [pscustomobject]@{ Name = [string]$item.name; Repo = ([string]$item.repoPfad).Trim().Trim('/'); Tag = $tag }
                 }
             }
         }
@@ -254,6 +257,14 @@ function Get-ResticRepoArg {
     return ('rclone:RMHZ:' + $script:Settings.repoPfad)
 }
 
+# Argumente für die Liste der Stände; der Tag gehört zum Eintrag mit demselben Ordner
+function Get-SnapshotArgs {
+    $cmd = @('snapshots', '--json', '--no-lock', '-r', (Get-ResticRepoArg))
+    $entry = @($script:Backups | Where-Object { $_.Repo -eq $script:Settings.repoPfad })
+    if ($entry.Count -gt 0 -and $entry[0].Tag) { $cmd += @('--tag', $entry[0].Tag) }
+    return $cmd
+}
+
 function Connect-Backup {
     param([string]$User, [string]$Pass, [string]$Phrase, [scriptblock]$Status)
 
@@ -311,7 +322,7 @@ function Connect-Backup {
     }
 
     & $Status 'Passphrase wird geprüft und Sicherungen werden gelesen ...'
-    $res = Invoke-Native -Exe $script:Restic -Arguments @('snapshots', '--json', '--no-lock', '-r', (Get-ResticRepoArg)) -EnvVars (Get-ResticEnv $Phrase) -TimeoutSec 180
+    $res = Invoke-Native -Exe $script:Restic -Arguments (Get-SnapshotArgs) -EnvVars (Get-ResticEnv $Phrase) -TimeoutSec 180
     if ($script:CancelRequested) { return @{ Ok = $false; Message = 'Abgebrochen.' } }
     if ($res.ExitCode -ne 0) {
         Write-Log ('restic snapshots fehlgeschlagen: ' + $res.Error)

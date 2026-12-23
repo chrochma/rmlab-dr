@@ -40,6 +40,8 @@ A `405 Method Not Allowed` means WebDAV is not active for that account. A plain 
   {"name": "Dokumente", "repoPfad": "restic/documents"}
 ]
 ```
+An entry may carry `"tag": "kit"` to list only snapshots with that restic tag (used for the Vaultwarden emergency kit). This is a filter in the wizard, not access control: the same login and passphrase can read every snapshot in that repository.
+
 Rules for every new entry: its own restic repository (one folder under `restic/`), and the same off-site passphrase as the other repositories (a deliberate choice: whoever restores files may open the whole backup, and the backup tool uses one password file for the whole off-site base). Anything that needs a second secret to be useful (for example a password-manager export) must not rely on the repository passphrase alone: keep that secret on the sheet or in the envelope as well. Names and paths are not secrets, but keep them neutral.
 
 ## 3. Passphrase

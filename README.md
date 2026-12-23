@@ -14,6 +14,14 @@ Ein kleines Windows-Programm, mit dem man **Dateien aus einer verschlüsselten O
 
 Klappt die Verbindung nicht, hilft meist der **Hotspot des Handys**: Manche WLANs haben sperren.
 
+## Vaultwarden: das Notfall-Paket (Kit) holen
+
+Das Kit ist alles, was man braucht, um den Passwort-Server neu aufzubauen: Programm-Abbild, Installationspakete, Ubuntu-ISO, Vorlagen, Skripte und Anleitung. Es enthält **keine Tresore und keine Passwörter**.
+
+1. Auf der ersten Seite bei *Was wiederherstellen?* den Eintrag **Vaultwarden (nur Notfall-Paket)** wählen und mit den Angaben vom Notfallblatt anmelden.
+2. Den neuesten Stand nehmen, **Alles** anhaken und in einen leeren Ordner wiederherstellen (einige GB, mindestens 10 GB frei halten).
+3. Weiter mit der Anleitung im wiederhergestellten Ordner: `deploy/README.md`.
+
 ## Was es tut und was nicht
 
 - Es **liest** die Sicherung nur. Auf dem Server wird nichts verändert oder gelöscht.
