@@ -22,6 +22,10 @@ Das Kit ist alles, was man braucht, um den Passwort-Server neu aufzubauen: Progr
 2. Den neuesten Stand nehmen, **Alles** anhaken und in einen leeren Ordner wiederherstellen (einige GB, mindestens 10 GB frei halten).
 3. Weiter mit der Anleitung im wiederhergestellten Ordner: `deploy/README.md`.
 
+## Erweitert: aus einer lokalen Sicherung zurückholen
+
+Liegt eine Kopie der Sicherung im eigenen Netzwerk (z. B. auf einem Backup-NAS), geht es schneller: *Erweitert* anhaken, dann *Lokale Quelle (Netzlaufwerk)*, die IP-Adresse eintippen und den Ordner prüfen (`restic/photo` wird zu `\\ADRESSE\restic\photo`). Das Programm prüft zuerst, ob dort eine restic-Sicherung liegt. Die lokale Sicherung hat in der Regel ein **eigenes Passwort**.
+
 ## Was es tut und was nicht
 
 - Es **liest** die Sicherung nur. Auf dem Server wird nichts verändert oder gelöscht.

@@ -66,6 +66,7 @@ $script:SnapRoot        = ''
 $script:Page            = 1
 $script:RestoreDone     = $false
 $script:SuppressCheck   = $false
+$script:NetShare        = $null     # von diesem Programm angemeldete Freigabe
 
 # ----------------------------------------------------------------------------------------------
 # Hilfsfunktionen
@@ -242,6 +243,7 @@ function Get-ModeName([string]$Mode) {
         'webdav-other'    { return 'WebDAV (verschlüsselt, Port 443)' }
         'sftp-23'         { return 'SFTP (Port 23)' }
         'sftp-22'         { return 'SFTP (Port 22)' }
+        'local'           { return 'Netzlaufwerk (lokale Quelle)' }
     }
     return $Mode
 }
@@ -254,7 +256,71 @@ function Get-ResticEnv([string]$Phrase) {
 }
 
 function Get-ResticRepoArg {
+    if ($null -ne $script:Conn -and $script:Conn.Mode -eq 'local') { return $script:Conn.Path }
     return ('rclone:RMHZ:' + $script:Settings.repoPfad)
+}
+
+# ---- Lokale Quelle (erweitert): Sicherung auf einem Netzlaufwerk, z. B. einem Backup-NAS ----------
+# "restic/photo" auf der Quelle 192.0.2.10 wird zu \\192.0.2.10\restic\photo
+function Get-LocalRepoPath([string]$HostName, [string]$Folder) {
+    return ('\\' + $HostName + '\' + ($Folder -replace '/', '\'))
+}
+
+function Test-SourceReachable([string]$HostName) {
+    $client = New-Object System.Net.Sockets.TcpClient
+    try { return ($client.ConnectAsync($HostName, 445).Wait(5000) -and $client.Connected) }
+    catch { return $false }
+    finally { $client.Close() }
+}
+
+function Test-ResticRepo([string]$Path) {
+    foreach ($part in @('config', 'keys', 'snapshots', 'data')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $Path $part) -ErrorAction SilentlyContinue)) { return $false }
+    }
+    return $true
+}
+
+function Disconnect-Local {
+    if ($script:NetShare) {
+        try { (New-Object -ComObject WScript.Network).RemoveNetworkDrive($script:NetShare, $true) } catch { }
+        $script:NetShare = $null
+    }
+}
+
+# Gibt '' zurück, wenn dort eine restic-Sicherung liegt, sonst eine Meldung
+function Connect-Local([string]$HostName, [string]$User, [string]$Pass, [scriptblock]$Status) {
+    $folder = $script:Settings.repoPfad -replace '\\', '/'
+    if ($HostName -notmatch '^[A-Za-z0-9][A-Za-z0-9.-]*$') { return 'Bitte nur die IP-Adresse oder den Namen eingeben, ohne Schrägstriche, z. B. 192.168.1.20.' }
+    if ($folder -eq '' -or $folder -match '(^|/)\.\.(/|$)|[:*?"<>|]') { return 'Der Ordner der Sicherung sieht nicht richtig aus, z. B. restic/photo.' }
+
+    & $Status ('Quelle wird gesucht: ' + $HostName + ' ...')
+    if (-not (Test-SourceReachable $HostName)) { return 'Unter dieser Adresse antwortet keine Dateifreigabe. Ist das Gerät eingeschaltet und bist du im selben Netzwerk?' }
+
+    $share = '\\' + $HostName + '\' + ($folder -split '/')[0]
+    if ($User -ne '') {
+        & $Status 'Anmeldung an der Freigabe ...'
+        Disconnect-Local
+        try {
+            # ohne Laufwerksbuchstaben; das Passwort erscheint auf keiner Befehlszeile
+            (New-Object -ComObject WScript.Network).MapNetworkDrive('', $share, $false, $User, $Pass)
+            $script:NetShare = $share
+        } catch { Write-Log ('Anmeldung an der Freigabe: ' + $_.Exception.Message) }
+    }
+    if (-not (Test-Path -LiteralPath $share -ErrorAction SilentlyContinue)) { return ('Kein Zugriff auf ' + $share + '. Bitte prüfe Benutzername und Passwort der Freigabe (oder öffne sie einmal im Explorer und melde dich dort an).') }
+
+    & $Status 'Es wird geprüft, ob dort eine Sicherung liegt ...'
+    $path = Get-LocalRepoPath $HostName $folder
+    if (-not (Test-ResticRepo $path)) {
+        $msg = 'Unter ' + $path + ' liegt keine restic-Sicherung.'
+        $parent = Split-Path -Parent $path
+        if (-not $parent) { $parent = $share }
+        $found = @(Get-ChildItem -LiteralPath $parent -Directory -ErrorAction SilentlyContinue | Where-Object { Test-ResticRepo $_.FullName } | ForEach-Object { $_.Name })
+        if ($found.Count -gt 0) { $msg += ' Sicherungen daneben: ' + ($found -join ', ') + '.' }
+        return $msg
+    }
+    $script:Conn = @{ Mode = 'local'; Env = @{}; Path = $path }
+    Write-Log 'Verbindung ok: lokale Quelle'
+    return ''
 }
 
 # Argumente für die Liste der Stände; der Tag gehört zum Eintrag mit demselben Ordner
@@ -266,10 +332,15 @@ function Get-SnapshotArgs {
 }
 
 function Connect-Backup {
-    param([string]$User, [string]$Pass, [string]$Phrase, [scriptblock]$Status)
+    param([string]$User, [string]$Pass, [string]$Phrase, [scriptblock]$Status, [string]$NasHost = '')
 
     $User = $User.Trim()
     $script:Conn = $null
+    if ($NasHost -ne '') {
+        $problem = Connect-Local $NasHost $User $Pass $Status
+        if ($problem -ne '') { return @{ Ok = $false; Message = $problem } }
+        return (Read-Snapshots $Phrase $Status)
+    }
     if ($User -notmatch '^u\d+(-sub\d+)?$') {
         return @{ Ok = $false; Message = 'Der Benutzername sieht nicht richtig aus. Er beginnt mit "u", dann Ziffern, z. B. u123456-sub2. Bitte vom Notfallblatt abschreiben.' }
     }
@@ -321,12 +392,20 @@ function Connect-Backup {
         return @{ Ok = $false; Message = ('Es kam keine Verbindung zustande. Bitte prüfe das Internet. Tipp: Verbinde den Laptop mit dem Hotspot deines Handys, manche öffentlichen WLANs blockieren die Verbindung.' + "`r`n`r`n" + 'Technische Details stehen in: ' + $script:LogFile) }
     }
 
+    return (Read-Snapshots $Phrase $Status)
+}
+
+function Read-Snapshots([string]$Phrase, [scriptblock]$Status) {
     & $Status 'Passphrase wird geprüft und Sicherungen werden gelesen ...'
     $res = Invoke-Native -Exe $script:Restic -Arguments (Get-SnapshotArgs) -EnvVars (Get-ResticEnv $Phrase) -TimeoutSec 180
     if ($script:CancelRequested) { return @{ Ok = $false; Message = 'Abgebrochen.' } }
     if ($res.ExitCode -ne 0) {
         Write-Log ('restic snapshots fehlgeschlagen: ' + $res.Error)
+        $local = ($script:Conn.Mode -eq 'local')
         $script:Conn = $null
+        if ($local -and $res.Error -match 'wrong password|no key found') {
+            return @{ Ok = $false; Message = 'Das Passwort der Sicherung stimmt nicht. Eine lokale Sicherung hat ein eigenes Passwort, nicht die Passphrase vom Notfallblatt.' }
+        }
         if ($res.Error -match 'wrong password|no key found') {
             return @{ Ok = $false; Message = 'Die Passphrase stimmt nicht. Bitte vom Notfallblatt abschreiben: alle Wörter, mit den Trennzeichen, die dort stehen.' }
         }
@@ -450,18 +529,21 @@ function New-Label([string]$Text, [int]$X, [int]$Y, [int]$W, [int]$H, [bool]$Sma
 $page1 = New-Page
 $page1.Controls.Add((New-Label ("Willkommen! Hier holst du Dateien aus der Sicherung zurück.`r`n`r`nDazu brauchst du die drei Angaben vom Notfallblatt (Umschlag). Tippe sie bitte genau so ein, wie sie dort stehen.") 0 4 830 80))
 
-$page1.Controls.Add((New-Label 'Benutzername der Storage Box (beginnt mit u):' 0 100 600 24))
+$lblUser = New-Label 'Benutzername der Storage Box (beginnt mit u):' 0 100 600 24
+$page1.Controls.Add($lblUser)
 $txtUser = New-Object System.Windows.Forms.TextBox
 $txtUser.Location = New-Object System.Drawing.Point(0, 126); $txtUser.Size = New-Object System.Drawing.Size(420, 28)
 $page1.Controls.Add($txtUser)
 
-$page1.Controls.Add((New-Label 'Passwort der Storage Box:' 0 168 600 24))
+$lblPass = New-Label 'Passwort der Storage Box:' 0 168 600 24
+$page1.Controls.Add($lblPass)
 $txtPass = New-Object System.Windows.Forms.TextBox
 $txtPass.Location = New-Object System.Drawing.Point(0, 194); $txtPass.Size = New-Object System.Drawing.Size(420, 28)
 $txtPass.UseSystemPasswordChar = $true
 $page1.Controls.Add($txtPass)
 
-$page1.Controls.Add((New-Label 'Passphrase der Sicherung (die Wörter):' 0 236 600 24))
+$lblPhrase = New-Label 'Passphrase der Sicherung (die Wörter):' 0 236 600 24
+$page1.Controls.Add($lblPhrase)
 $txtPhrase = New-Object System.Windows.Forms.TextBox
 $txtPhrase.Location = New-Object System.Drawing.Point(0, 262); $txtPhrase.Size = New-Object System.Drawing.Size(780, 28)
 $txtPhrase.UseSystemPasswordChar = $true
@@ -507,6 +589,36 @@ $page1.Controls.Add($txtRepo)
 $chkAdv.Add_CheckedChanged({
     $script:LblRepo.Visible = $script:ChkAdv.Checked
     $script:TxtRepo.Visible = $script:ChkAdv.Checked
+    $script:ChkLocal.Visible = $script:ChkAdv.Checked
+    if (-not $script:ChkAdv.Checked) { $script:ChkLocal.Checked = $false }
+})
+
+$chkLocal = New-Object System.Windows.Forms.CheckBox
+$chkLocal.Text = 'Lokale Quelle (Netzlaufwerk)'
+$chkLocal.Location = New-Object System.Drawing.Point(450, 330); $chkLocal.Size = New-Object System.Drawing.Size(330, 26)
+$chkLocal.Visible = $false
+$page1.Controls.Add($chkLocal)
+
+$lblHost = New-Label 'IP-Adresse oder Name der Quelle:' 450 362 380 24
+$lblHost.Visible = $false
+$page1.Controls.Add($lblHost)
+$txtHost = New-Object System.Windows.Forms.TextBox
+$txtHost.Location = New-Object System.Drawing.Point(450, 388); $txtHost.Size = New-Object System.Drawing.Size(330, 28)
+$txtHost.Visible = $false
+$page1.Controls.Add($txtHost)
+$chkLocal.Add_CheckedChanged({
+    $on = $script:ChkLocal.Checked
+    $script:LblHost.Visible = $on
+    $script:TxtHost.Visible = $on
+    if ($on) {
+        $script:LblUser.Text = 'Benutzername der Freigabe (leer: Windows-Anmeldung):'
+        $script:LblPass.Text = 'Passwort der Freigabe:'
+        $script:LblPhrase.Text = 'Passwort der lokalen Sicherung (restic):'
+    } else {
+        $script:LblUser.Text = 'Benutzername der Storage Box (beginnt mit u):'
+        $script:LblPass.Text = 'Passwort der Storage Box:'
+        $script:LblPhrase.Text = 'Passphrase der Sicherung (die Wörter):'
+    }
 })
 
 $lblStatus1 = New-Label '' 0 430 830 52
@@ -595,6 +707,8 @@ $form.Controls.Add($btnCancel)
 # Controls für Ereignisbehandlung im Skript-Scope erreichbar machen
 $script:TxtUser = $txtUser; $script:TxtPass = $txtPass; $script:TxtPhrase = $txtPhrase
 $script:CmbBackup = $cmbBackup; $script:ChkShow = $chkShow; $script:ChkAdv = $chkAdv; $script:LblRepo = $lblRepo; $script:TxtRepo = $txtRepo
+$script:ChkLocal = $chkLocal; $script:LblHost = $lblHost; $script:TxtHost = $txtHost
+$script:LblUser = $lblUser; $script:LblPass = $lblPass; $script:LblPhrase = $lblPhrase
 $script:LblStatus1 = $lblStatus1; $script:CmbSnap = $cmbSnap; $script:Tree = $tree; $script:LblSel = $lblSel
 $script:TxtTarget = $txtTarget; $script:LblFree = $lblFree; $script:LblSummary = $lblSummary
 $script:LblRun = $lblRun; $script:Bar = $bar; $script:LblRunInfo = $lblRunInfo; $script:TxtLog = $txtLog
@@ -879,7 +993,14 @@ $btnNext.Add_Click({
         switch ($script:Page) {
             1 {
                 $user = $script:TxtUser.Text.Trim()
-                if ($user -eq '' -or $script:TxtPass.Text -eq '' -or $script:TxtPhrase.Text.Trim() -eq '') {
+                $nasHost = ''
+                if ($script:ChkLocal.Checked) {
+                    $nasHost = $script:TxtHost.Text.Trim()
+                    if ($nasHost -eq '' -or $script:TxtPhrase.Text.Trim() -eq '' -or ($user -ne '' -and $script:TxtPass.Text -eq '')) {
+                        Show-Message 'Bitte die IP-Adresse und das Passwort der Sicherung ausfüllen (und zum Benutzernamen auch das Passwort der Freigabe).' 'Eingabe fehlt' 'Warning'
+                        return
+                    }
+                } elseif ($user -eq '' -or $script:TxtPass.Text -eq '' -or $script:TxtPhrase.Text.Trim() -eq '') {
                     Show-Message 'Bitte alle drei Felder ausfüllen (Benutzername, Passwort, Passphrase).' 'Eingabe fehlt' 'Warning'
                     return
                 }
@@ -890,7 +1011,7 @@ $btnNext.Add_Click({
                 $script:LblStatus1.ForeColor = $colorAccent
                 $r = $null
                 try {
-                    $r = Connect-Backup -User $user -Pass $script:TxtPass.Text -Phrase $script:PhraseValue -Status { param($t) $script:LblStatus1.Text = $t; [System.Windows.Forms.Application]::DoEvents() }
+                    $r = Connect-Backup -User $user -Pass $script:TxtPass.Text -Phrase $script:PhraseValue -NasHost $nasHost -Status { param($t) $script:LblStatus1.Text = $t; [System.Windows.Forms.Application]::DoEvents() }
                 } finally { Set-Busy $false }
                 if (-not $r.Ok) {
                     $script:LblStatus1.ForeColor = [System.Drawing.Color]::Firebrick
@@ -973,6 +1094,7 @@ $form.Add_FormClosing({
     try {
         if ($script:KnownHostsFile -and (Test-Path -LiteralPath $script:KnownHostsFile)) { Remove-Item -LiteralPath $script:KnownHostsFile -Force -ErrorAction SilentlyContinue }
     } catch { }
+    Disconnect-Local
     $script:PhraseValue = $null
     $script:Conn = $null
 })
