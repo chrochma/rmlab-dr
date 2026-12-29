@@ -297,6 +297,7 @@ function Connect-Local([string]$HostName, [string]$User, [string]$Pass, [scriptb
     if (-not (Test-SourceReachable $HostName)) { return 'Unter dieser Adresse antwortet keine Dateifreigabe. Ist das Gerät eingeschaltet und bist du im selben Netzwerk?' }
 
     $share = '\\' + $HostName + '\' + ($folder -split '/')[0]
+    $why = ''
     if ($User -ne '') {
         & $Status 'Anmeldung an der Freigabe ...'
         Disconnect-Local
@@ -304,9 +305,12 @@ function Connect-Local([string]$HostName, [string]$User, [string]$Pass, [scriptb
             # ohne Laufwerksbuchstaben; das Passwort erscheint auf keiner Befehlszeile
             (New-Object -ComObject WScript.Network).MapNetworkDrive('', $share, $false, $User, $Pass)
             $script:NetShare = $share
-        } catch { Write-Log ('Anmeldung an der Freigabe: ' + $_.Exception.Message) }
+        } catch {
+            $why = $_.Exception.Message.Trim()
+            Write-Log ('Anmeldung an der Freigabe: ' + $why)
+        }
     }
-    if (-not (Test-Path -LiteralPath $share -ErrorAction SilentlyContinue)) { return ('Kein Zugriff auf ' + $share + '. Bitte prüfe Benutzername und Passwort der Freigabe (oder öffne sie einmal im Explorer und melde dich dort an).') }
+    if (-not (Test-Path -LiteralPath $share -ErrorAction SilentlyContinue)) { return ('Kein Zugriff auf ' + $share + '. Bitte prüfe Benutzername und Passwort der Freigabe (oder öffne sie einmal im Explorer und melde dich dort an).' + $(if ($why) { ' Meldung von Windows: ' + $why })) }
 
     & $Status 'Es wird geprüft, ob dort eine Sicherung liegt ...'
     $path = Get-LocalRepoPath $HostName $folder
