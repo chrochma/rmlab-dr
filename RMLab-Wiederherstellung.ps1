@@ -333,7 +333,9 @@ function Connect-Backup {
         return @{ Ok = $false; Message = ('Die Sicherung konnte nicht gelesen werden.' + "`r`n`r`n" + 'Technische Details stehen in: ' + $script:LogFile) }
     }
     try {
-        $snaps = @(($res.Output -join "`n") | ConvertFrom-Json)
+        # erst zuweisen: PowerShell 5.1 gibt die JSON-Liste sonst als EIN Element weiter
+        $parsed = ($res.Output -join "`n") | ConvertFrom-Json
+        $snaps = @($parsed)
     } catch {
         return @{ Ok = $false; Message = 'Die Antwort der Sicherung konnte nicht gelesen werden.' }
     }
